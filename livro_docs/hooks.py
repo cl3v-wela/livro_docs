@@ -137,13 +137,17 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Livro Page": {
+		"after_insert": "livro_docs.realtime.on_page_change",
+		"on_update": "livro_docs.realtime.on_page_change",
+		"on_trash": "livro_docs.realtime.on_page_delete",
+	},
+	"Livro Page Comment": {
+		"after_insert": "livro_docs.realtime.on_comment_change",
+		"on_trash": "livro_docs.realtime.on_comment_change",
+	},
+}
 
 # Scheduled Tasks
 # ---------------
@@ -247,3 +251,8 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+
+website_route_rules = [
+	{"from_route": "/frontend/<path:app_path>", "to_route": "frontend"},
+]

@@ -1,0 +1,16 @@
+export {
+  Skeleton,
+  SkeletonLine,
+  SkeletonSidebarRow,
+  SkeletonTreeRow,
+  SkeletonListRow,
+  SkeletonSpaceCard,
+  SkeletonSpacesOverview,
+  SkeletonSpaceHome,
+  SkeletonPage,
+  SkeletonComment,
+  SkeletonAttachmentRow,
+  SkeletonHistoryVersion,
+  SkeletonTemplateCard,
+  SkeletonLabelView,
+} from '@/components/common/skeletons';

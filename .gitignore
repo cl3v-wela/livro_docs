@@ -5,3 +5,5 @@
 tags
 node_modules
 __pycache__
+livro_docs/www/frontend
+livro_docs/public/frontend
