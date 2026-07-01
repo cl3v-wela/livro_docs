@@ -10,7 +10,7 @@ const nextConfig = {
   ...(isDev ? {} : { output: 'export' }),
   trailingSlash: true,
   images: { unoptimized: true },
-  basePath: isDev ? '' : '/frontend',
+  basePath: isDev ? '' : '/livro_docs',
   assetPrefix: isDev ? undefined : '/assets/livro_docs/frontend/',
   experimental: {
     optimizePackageImports: [

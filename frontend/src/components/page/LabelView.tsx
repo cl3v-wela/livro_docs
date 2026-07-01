@@ -6,6 +6,7 @@ import { useRouter } from '@/lib/router';
 import { SkeletonLabelView } from '@/components/common/skeletons';
 import { Button } from '@/components/ui/button';
 import { timeAgo } from '@/lib/format';
+import { PageContainer } from '@/components/layout/PageContainer';
 
 export function LabelView({ space, label }: { space: string; label: string }) {
   const { data: pages, isLoading } = usePagesByLabel(label, space);
@@ -19,7 +20,7 @@ export function LabelView({ space, label }: { space: string; label: string }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-10 md:px-12">
+    <PageContainer>
       <Button variant="ghost" size="sm" className="mb-4 -ml-2" onClick={() => goToSpace(space)}>
         <ArrowLeft className="mr-1 h-4 w-4" /> {current?.space_name ?? space}
       </Button>
@@ -50,6 +51,6 @@ export function LabelView({ space, label }: { space: string; label: string }) {
           </ul>
         )}
       </div>
-    </div>
+    </PageContainer>
   );
 }

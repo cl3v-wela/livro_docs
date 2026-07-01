@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack -p 3000",
     "build": "next build",
     "build:frappe": "next build && npm run export-assets",
-    "export-assets": "rm -rf ../livro_docs/www/frontend ../livro_docs/public/frontend && mkdir -p ../livro_docs/www/frontend ../livro_docs/public/frontend && cp -r out/* ../livro_docs/www/frontend/ && mv ../livro_docs/www/frontend/_next ../livro_docs/public/frontend/_next",
+    "export-assets": "rm -rf ../livro_docs/www/frontend ../livro_docs/www/livro_docs ../livro_docs/public/frontend && mkdir -p ../livro_docs/www/livro_docs ../livro_docs/public/frontend && cp -r out/* ../livro_docs/www/livro_docs/ && mv ../livro_docs/www/livro_docs/_next ../livro_docs/public/frontend/_next",
     "start": "next start",
     "lint": "next lint"
   },

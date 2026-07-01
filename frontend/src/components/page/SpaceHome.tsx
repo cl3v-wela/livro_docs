@@ -9,6 +9,7 @@ import { SkeletonSpaceHome } from '@/components/common/skeletons';
 import { TemplatePickerDialog } from './TemplatePickerDialog';
 import { SpaceIconDisplay } from '@/components/common/livro-icons';
 import { SpaceSettingsDialog } from './panels/SpaceSettingsDialog';
+import { PageContainer } from '@/components/layout/PageContainer';
 
 export function SpaceHome({ space }: { space: string }) {
   const { data: spaces } = useSpaces();
@@ -38,7 +39,7 @@ export function SpaceHome({ space }: { space: string }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-6 md:px-8">
+    <PageContainer>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <SpaceIconDisplay
@@ -111,6 +112,6 @@ export function SpaceHome({ space }: { space: string }) {
       {spaceDetail && canAdmin && (
         <SpaceSettingsDialog space={spaceDetail} open={settingsOpen} onOpenChange={setSettingsOpen} />
       )}
-    </div>
+    </PageContainer>
   );
 }

@@ -1,12 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import { BookOpen, ChevronRight, Home, MoreHorizontal } from 'lucide-react';
+import { ChevronRight, Home, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRouter } from '@/lib/router';
 import { useBreadcrumbs, useSpaces } from '@/lib/queries';
 import { SpaceIconDisplay } from '@/components/common/livro-icons';
-import { SearchCommand } from './SearchCommand';
+import { SearchTrigger } from './SearchCommand';
 import { PresenceAvatars } from './PresenceAvatars';
 import { ModeToggle } from '@/components/mode-toggle';
 import { NotificationBell } from './NotificationBell';
@@ -19,9 +19,10 @@ function CrumbSep() {
 export function Topbar() {
   const { route, goToSpace, goToPage, goHome } = useRouter();
   const { data: spaces } = useSpaces();
-  const { data: crumbs } = useBreadcrumbs(route.pageId);
+  const isDocs = route.section === 'docs';
+  const { data: crumbs } = useBreadcrumbs(isDocs ? route.pageId : null);
 
-  const space = spaces?.find((s) => s.name === route.spaceKey);
+  const space = isDocs ? spaces?.find((s) => s.name === route.spaceKey) : undefined;
 
   const displayCrumbs = useMemo(() => {
     const list = crumbs ?? [];
@@ -39,7 +40,12 @@ export function Topbar() {
         className="flex shrink-0 items-center gap-2 rounded-md px-1.5 py-1 text-foreground transition-colors hover:bg-accent md:hidden"
         aria-label="Livro Docs home"
       >
-        <BookOpen className="h-5 w-5 text-brand" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/livro_docs/images/livro.png"
+          alt="Livro Docs"
+          className="h-6 w-6 object-contain"
+        />
       </button>
 
       <nav
@@ -112,15 +118,15 @@ export function Topbar() {
       </nav>
 
       <div className="hidden flex-1 justify-center md:flex md:max-w-md lg:max-w-lg">
-        <SearchCommand className="w-full" />
+        <SearchTrigger className="w-full" />
       </div>
 
       <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         <div className="md:hidden">
-          <SearchCommand variant="icon" />
+          <SearchTrigger variant="icon" />
         </div>
 
-        {route.pageId && (
+        {isDocs && route.pageId && (
           <div className="hidden sm:block">
             <PresenceAvatars pageId={route.pageId} />
           </div>

@@ -8,7 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { SkeletonHistoryVersion } from '@/components/common/skeletons';
 import { UserAvatar } from '@/components/common/UserAvatar';
-import { Editor } from '@/components/editor/Editor';
+import { Editor } from '@/components/editor/EditorLazy';
 import { useVersions, useRestoreVersion, qk } from '@/lib/queries';
 import { api } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Lock, Globe, X, Plus, Users, Settings, Trash2 } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Lock, Globe, X, Plus, Users, Settings, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,32 +10,36 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog';
-import { useDebounce } from '@/hooks/use-debounce';
-import { api } from '@/lib/api';
-import { useDeleteSpace, useSetSpacePermissions, useUpdateSpace } from '@/lib/queries';
-import { useToast } from '@/hooks/use-toast';
-import { useRouter } from '@/lib/router';
-import { cn } from '@/lib/utils';
-import { SpaceIconPicker } from '@/components/common/livro-icons';
-import type { Space, SpacePermission } from '@/lib/types';
+} from "@/components/ui/dropdown-menu";
+import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
+import { useDebounce } from "@/hooks/use-debounce";
+import { api } from "@/lib/api";
+import {
+  useDeleteSpace,
+  useSetSpacePermissions,
+  useUpdateSpace,
+} from "@/lib/queries";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "@/lib/router";
+import { cn } from "@/lib/utils";
+import { SpaceIconPicker } from "@/components/common/livro-icons";
+import type { Space, SpacePermission } from "@/lib/types";
 
 function entryKey(p: SpacePermission) {
   return p.user ? `user:${p.user}` : `role:${p.role}`;
 }
 
 function entryLabel(p: SpacePermission) {
-  return p.full_name || p.role_label || p.user || p.role || 'Unknown';
+  return p.full_name || p.role_label || p.user || p.role || "Unknown";
 }
 
 export function SpaceSettingsDialog({
@@ -47,14 +51,14 @@ export function SpaceSettingsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [tab, setTab] = useState<'general' | 'permissions'>('general');
+  const [tab, setTab] = useState<"general" | "permissions">("general");
   const [spaceName, setSpaceName] = useState(space.space_name);
-  const [description, setDescription] = useState(space.description ?? '');
-  const [icon, setIcon] = useState(space.icon ?? 'book-open');
+  const [description, setDescription] = useState(space.description ?? "");
+  const [icon, setIcon] = useState(space.icon ?? "book-open");
   const [restricted, setRestricted] = useState(!!space.is_restricted);
   const [list, setList] = useState<SpacePermission[]>(space.permissions ?? []);
-  const [userQuery, setUserQuery] = useState('');
-  const [roleQuery, setRoleQuery] = useState('');
+  const [userQuery, setUserQuery] = useState("");
+  const [roleQuery, setRoleQuery] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const debouncedUser = useDebounce(userQuery, 200);
   const debouncedRole = useDebounce(roleQuery, 200);
@@ -66,34 +70,34 @@ export function SpaceSettingsDialog({
 
   useEffect(() => {
     if (open) {
-      setTab('general');
+      setTab("general");
       setSpaceName(space.space_name);
-      setDescription(space.description ?? '');
-      setIcon(space.icon ?? 'book-open');
+      setDescription(space.description ?? "");
+      setIcon(space.icon ?? "book-open");
       setRestricted(!!space.is_restricted);
       setList(space.permissions ?? []);
-      setUserQuery('');
-      setRoleQuery('');
+      setUserQuery("");
+      setRoleQuery("");
     }
   }, [open, space]);
 
   const { data: users } = useQuery({
-    queryKey: ['mentionable', debouncedUser],
+    queryKey: ["mentionable", debouncedUser],
     queryFn: () => api.getMentionableUsers(debouncedUser),
-    enabled: open && restricted && tab === 'permissions',
+    enabled: open && restricted && tab === "permissions",
   });
 
   const { data: roles } = useQuery({
-    queryKey: ['roles', debouncedRole],
+    queryKey: ["roles", debouncedRole],
     queryFn: () => api.getAssignableRoles(debouncedRole),
-    enabled: open && restricted && tab === 'permissions',
+    enabled: open && restricted && tab === "permissions",
   });
 
   const addEntry = (entry: SpacePermission) => {
     if (list.some((p) => entryKey(p) === entryKey(entry))) return;
     setList((prev) => [...prev, entry]);
-    setUserQuery('');
-    setRoleQuery('');
+    setUserQuery("");
+    setRoleQuery("");
   };
 
   const saveGeneral = async () => {
@@ -104,25 +108,28 @@ export function SpaceSettingsDialog({
         description,
         icon: icon || undefined,
       });
-      toast({ title: 'Space updated' });
+      toast({ title: "Space updated" });
     } catch (err) {
       toast({
-        title: 'Could not update space',
-        description: err instanceof Error ? err.message : 'Unknown error',
-        variant: 'destructive',
+        title: "Could not update space",
+        description: err instanceof Error ? err.message : "Unknown error",
+        variant: "destructive",
       });
     }
   };
 
   const savePermissions = async () => {
     try {
-      await savePerms.mutateAsync({ isRestricted: restricted, permissions: list });
-      toast({ title: 'Space permissions updated' });
+      await savePerms.mutateAsync({
+        isRestricted: restricted,
+        permissions: list,
+      });
+      toast({ title: "Space permissions updated" });
     } catch (err) {
       toast({
-        title: 'Could not update permissions',
-        description: err instanceof Error ? err.message : 'Unknown error',
-        variant: 'destructive',
+        title: "Could not update permissions",
+        description: err instanceof Error ? err.message : "Unknown error",
+        variant: "destructive",
       });
     }
   };
@@ -130,14 +137,14 @@ export function SpaceSettingsDialog({
   const handleDelete = async () => {
     try {
       await deleteSpace.mutateAsync(space.name);
-      toast({ title: 'Space deleted' });
+      toast({ title: "Space deleted" });
       onOpenChange(false);
       goHome();
     } catch (err) {
       toast({
-        title: 'Could not delete space',
-        description: err instanceof Error ? err.message : 'Unknown error',
-        variant: 'destructive',
+        title: "Could not delete space",
+        description: err instanceof Error ? err.message : "Unknown error",
+        variant: "destructive",
       });
     }
   };
@@ -150,17 +157,21 @@ export function SpaceSettingsDialog({
             <DialogTitle className="flex items-center gap-2">
               <Settings className="h-5 w-5" /> Space settings
             </DialogTitle>
-            <DialogDescription>Manage this space like Confluence space permissions.</DialogDescription>
+            <DialogDescription>
+              Manage this space permissions.
+            </DialogDescription>
           </DialogHeader>
 
           <div className="flex gap-1 border-b pb-2">
-            {(['general', 'permissions'] as const).map((t) => (
+            {(["general", "permissions"] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
                 className={cn(
-                  'rounded-md px-3 py-1.5 text-sm capitalize',
-                  tab === t ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent/50'
+                  "rounded-md px-3 py-1.5 text-sm capitalize",
+                  tab === t
+                    ? "bg-accent font-medium"
+                    : "text-muted-foreground hover:bg-accent/50",
                 )}
               >
                 {t}
@@ -168,13 +179,17 @@ export function SpaceSettingsDialog({
             ))}
           </div>
 
-          {tab === 'general' ? (
+          {tab === "general" ? (
             <div className="space-y-4 py-2">
               <div className="space-y-2">
                 <label htmlFor="space-name" className="text-sm font-medium">
                   Name
                 </label>
-                <Input id="space-name" value={spaceName} onChange={(e) => setSpaceName(e.target.value)} />
+                <Input
+                  id="space-name"
+                  value={spaceName}
+                  onChange={(e) => setSpaceName(e.target.value)}
+                />
               </div>
               <div className="space-y-2">
                 <label htmlFor="space-icon" className="text-sm font-medium">
@@ -194,11 +209,15 @@ export function SpaceSettingsDialog({
                 />
               </div>
               <div className="flex justify-between pt-2">
-                <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => setDeleteOpen(true)}
+                >
                   <Trash2 className="mr-1 h-4 w-4" /> Delete space
                 </Button>
                 <Button onClick={saveGeneral} disabled={updateSpace.isPending}>
-                  {updateSpace.isPending ? 'Saving...' : 'Save'}
+                  {updateSpace.isPending ? "Saving..." : "Save"}
                 </Button>
               </div>
             </div>
@@ -208,27 +227,35 @@ export function SpaceSettingsDialog({
                 <button
                   onClick={() => setRestricted(false)}
                   className={cn(
-                    'flex items-center gap-2 rounded-lg border p-3 text-left text-sm',
-                    !restricted ? 'border-brand bg-accent' : 'hover:bg-accent/50'
+                    "flex items-center gap-2 rounded-lg border p-3 text-left text-sm",
+                    !restricted
+                      ? "border-brand bg-accent"
+                      : "hover:bg-accent/50",
                   )}
                 >
                   <Globe className="h-5 w-5 text-muted-foreground" />
                   <span>
                     <span className="block font-medium">Open</span>
-                    <span className="text-xs text-muted-foreground">All logged-in users</span>
+                    <span className="text-xs text-muted-foreground">
+                      All logged-in users
+                    </span>
                   </span>
                 </button>
                 <button
                   onClick={() => setRestricted(true)}
                   className={cn(
-                    'flex items-center gap-2 rounded-lg border p-3 text-left text-sm',
-                    restricted ? 'border-brand bg-accent' : 'hover:bg-accent/50'
+                    "flex items-center gap-2 rounded-lg border p-3 text-left text-sm",
+                    restricted
+                      ? "border-brand bg-accent"
+                      : "hover:bg-accent/50",
                   )}
                 >
                   <Lock className="h-5 w-5 text-muted-foreground" />
                   <span>
                     <span className="block font-medium">Restricted</span>
-                    <span className="text-xs text-muted-foreground">Named users & roles only</span>
+                    <span className="text-xs text-muted-foreground">
+                      Named users & roles only
+                    </span>
                   </span>
                 </button>
               </div>
@@ -246,7 +273,13 @@ export function SpaceSettingsDialog({
                         {users!.map((u) => (
                           <button
                             key={u.id}
-                            onClick={() => addEntry({ user: u.id, full_name: u.label, level: 'View' })}
+                            onClick={() =>
+                              addEntry({
+                                user: u.id,
+                                full_name: u.label,
+                                level: "View",
+                              })
+                            }
                             className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-accent"
                           >
                             <Plus className="h-3.5 w-3.5" /> {u.label}
@@ -267,7 +300,13 @@ export function SpaceSettingsDialog({
                         {roles!.map((r) => (
                           <button
                             key={r.id}
-                            onClick={() => addEntry({ role: r.id, role_label: r.label, level: 'View' })}
+                            onClick={() =>
+                              addEntry({
+                                role: r.id,
+                                role_label: r.label,
+                                level: "View",
+                              })
+                            }
                             className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-accent"
                           >
                             <Users className="h-3.5 w-3.5" /> {r.label}
@@ -280,7 +319,8 @@ export function SpaceSettingsDialog({
                   <ul className="max-h-48 space-y-1 overflow-y-auto">
                     {list.length === 0 ? (
                       <li className="text-sm text-muted-foreground">
-                        Add users or roles. View = browse, Edit = create pages, Admin = manage space.
+                        Add users or roles. View = browse, Edit = create pages,
+                        Admin = manage space.
                       </li>
                     ) : (
                       list.map((p) => (
@@ -288,8 +328,14 @@ export function SpaceSettingsDialog({
                           key={entryKey(p)}
                           className="flex items-center gap-2 rounded-md border px-2 py-1.5 text-sm"
                         >
-                          <span className="min-w-0 flex-1 truncate">{entryLabel(p)}</span>
-                          {p.role && <span className="text-xs text-muted-foreground">Role</span>}
+                          <span className="min-w-0 flex-1 truncate">
+                            {entryLabel(p)}
+                          </span>
+                          {p.role && (
+                            <span className="text-xs text-muted-foreground">
+                              Role
+                            </span>
+                          )}
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <button className="rounded border px-2 py-0.5 text-xs hover:bg-accent">
@@ -297,25 +343,31 @@ export function SpaceSettingsDialog({
                               </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              {(['View', 'Edit', 'Admin'] as const).map((lvl) => (
-                                <DropdownMenuItem
-                                  key={lvl}
-                                  onClick={() =>
-                                    setList((prev) =>
-                                      prev.map((x) =>
-                                        entryKey(x) === entryKey(p) ? { ...x, level: lvl } : x
+                              {(["View", "Edit", "Admin"] as const).map(
+                                (lvl) => (
+                                  <DropdownMenuItem
+                                    key={lvl}
+                                    onClick={() =>
+                                      setList((prev) =>
+                                        prev.map((x) =>
+                                          entryKey(x) === entryKey(p)
+                                            ? { ...x, level: lvl }
+                                            : x,
+                                        ),
                                       )
-                                    )
-                                  }
-                                >
-                                  {lvl}
-                                </DropdownMenuItem>
-                              ))}
+                                    }
+                                  >
+                                    {lvl}
+                                  </DropdownMenuItem>
+                                ),
+                              )}
                             </DropdownMenuContent>
                           </DropdownMenu>
                           <button
                             onClick={() =>
-                              setList((prev) => prev.filter((x) => entryKey(x) !== entryKey(p)))
+                              setList((prev) =>
+                                prev.filter((x) => entryKey(x) !== entryKey(p)),
+                              )
                             }
                             className="text-muted-foreground hover:text-destructive"
                           >
@@ -332,8 +384,11 @@ export function SpaceSettingsDialog({
                 <Button variant="ghost" onClick={() => onOpenChange(false)}>
                   Close
                 </Button>
-                <Button onClick={savePermissions} disabled={savePerms.isPending}>
-                  {savePerms.isPending ? 'Saving...' : 'Save permissions'}
+                <Button
+                  onClick={savePermissions}
+                  disabled={savePerms.isPending}
+                >
+                  {savePerms.isPending ? "Saving..." : "Save permissions"}
                 </Button>
               </DialogFooter>
             </div>
@@ -347,7 +402,8 @@ export function SpaceSettingsDialog({
         title="Delete space"
         description={
           <>
-            Delete &quot;{space.space_name}&quot; and all its pages? This cannot be undone.
+            Delete &quot;{space.space_name}&quot; and all its pages? This cannot
+            be undone.
           </>
         }
         onConfirm={handleDelete}

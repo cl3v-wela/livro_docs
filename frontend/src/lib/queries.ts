@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { api } from './api';
 import { isPermissionError } from './errors';
 import type { Page, PageTreeItem, PageTreeNode } from './types';
@@ -22,6 +22,12 @@ export const qk = {
   templates: ['templates'] as const,
   labels: (space?: string) => ['labels', space ?? null] as const,
   pagesByLabel: (label: string, space?: string) => ['pagesByLabel', label, space ?? null] as const,
+  courses: ['courses'] as const,
+  course: (name: string) => ['course', name] as const,
+  courseStats: (name: string) => ['courseStats', name] as const,
+  lesson: (name: string) => ['lesson', name] as const,
+  quiz: (lesson: string) => ['quiz', lesson] as const,
+  myEnrollments: ['myEnrollments'] as const,
 };
 
 /** Build a nested tree from the flat, ordered page list returned by the API. */
@@ -54,6 +60,17 @@ export function buildTree(items: PageTreeItem[]): PageTreeNode[] {
 
 export function useSpaces() {
   return useQuery({ queryKey: qk.spaces, queryFn: () => api.getSpaces() });
+}
+
+// Server-paginated list for the workspace overview. The key is prefixed with
+// `qk.spaces`, so existing space mutations that invalidate ['spaces'] also
+// refresh this paged view. `limit` grows as the user clicks "Load more".
+export function useSpacesPage(limit: number) {
+  return useQuery({
+    queryKey: [...qk.spaces, 'page', limit],
+    queryFn: () => api.getSpacesPage(limit),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useCreateSpace() {
@@ -401,6 +418,248 @@ export function useCreateFromTemplate() {
     onSuccess: (page) => {
       qc.invalidateQueries({ queryKey: qk.pageTree(page.space) });
       qc.invalidateQueries({ queryKey: qk.spaces });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Courses
+// ---------------------------------------------------------------------------
+
+export function useCourses() {
+  return useQuery({ queryKey: qk.courses, queryFn: () => api.getCourses() });
+}
+
+// Server-paginated course list for the overview (see useSpacesPage).
+export function useCoursesPage(limit: number) {
+  return useQuery({
+    queryKey: [...qk.courses, 'page', limit],
+    queryFn: () => api.getCoursesPage(limit),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useCourse(name: string | null) {
+  return useQuery({
+    queryKey: qk.course(name ?? ''),
+    queryFn: () => api.getCourse(name!),
+    enabled: !!name,
+    retry: (count, error) => !isPermissionError(error) && count < 2,
+  });
+}
+
+export function useCourseStatistics(course: string | null, enabled = true) {
+  return useQuery({
+    queryKey: qk.courseStats(course ?? ''),
+    queryFn: () => api.getCourseStatistics(course!),
+    enabled: !!course && enabled,
+    // Progress/enrollments change outside this view (learners in other sessions),
+    // so always pull fresh numbers when the Stats view is opened.
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: (count, error) => !isPermissionError(error) && count < 2,
+  });
+}
+
+export function useCreateCourse() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.createCourse,
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.courses }),
+  });
+}
+
+export function useUpdateCourse(name: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.updateCourse,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.course(name) });
+      qc.invalidateQueries({ queryKey: qk.courses });
+    },
+  });
+}
+
+export function useDeleteCourse() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.deleteCourse,
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.courses }),
+  });
+}
+
+export function useSetCoursePermissions(name: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (p: { isRestricted: boolean; permissions: import('./types').CoursePermission[] }) =>
+      api.setCoursePermissions(name, p.isRestricted, p.permissions),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.course(name) });
+      qc.invalidateQueries({ queryKey: qk.courses });
+    },
+  });
+}
+
+function useCourseInvalidator(course: string) {
+  const qc = useQueryClient();
+  return () => {
+    qc.invalidateQueries({ queryKey: qk.course(course) });
+    qc.invalidateQueries({ queryKey: qk.courses });
+  };
+}
+
+export function useCreateModule(course: string) {
+  const invalidate = useCourseInvalidator(course);
+  return useMutation({
+    mutationFn: (p: { title?: string; description?: string }) =>
+      api.createModule({ course, ...p }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateModule(course: string) {
+  const invalidate = useCourseInvalidator(course);
+  return useMutation({ mutationFn: api.updateModule, onSuccess: invalidate });
+}
+
+export function useDeleteModule(course: string) {
+  const invalidate = useCourseInvalidator(course);
+  return useMutation({
+    mutationFn: (name: string) => api.deleteModule(name),
+    onSuccess: invalidate,
+  });
+}
+
+export function useReorderModules(course: string) {
+  const invalidate = useCourseInvalidator(course);
+  return useMutation({
+    mutationFn: (order: string[]) => api.reorderModules(course, order),
+    onSuccess: invalidate,
+  });
+}
+
+export function useCreateLesson(course: string) {
+  const invalidate = useCourseInvalidator(course);
+  return useMutation({
+    mutationFn: (p: { module: string; title?: string; lesson_type?: import('./types').LessonType }) =>
+      api.createLesson({ course, ...p }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useLesson(name: string | null) {
+  return useQuery({
+    queryKey: qk.lesson(name ?? ''),
+    queryFn: () => api.getLesson(name!),
+    enabled: !!name,
+    retry: (count, error) => !isPermissionError(error) && count < 2,
+  });
+}
+
+export function useUpdateLesson(course: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.updateLesson,
+    onSuccess: (_res, variables) => {
+      qc.invalidateQueries({ queryKey: qk.lesson(variables.name) });
+      qc.invalidateQueries({ queryKey: qk.course(course) });
+    },
+  });
+}
+
+export function useDeleteLesson(course: string) {
+  const invalidate = useCourseInvalidator(course);
+  return useMutation({
+    mutationFn: (name: string) => api.deleteLesson(name),
+    onSuccess: invalidate,
+  });
+}
+
+export function useReorderLessons(course: string) {
+  const invalidate = useCourseInvalidator(course);
+  return useMutation({
+    mutationFn: (p: { module: string; order: string[] }) => api.reorderLessons(p.module, p.order),
+    onSuccess: invalidate,
+  });
+}
+
+export function useQuiz(lesson: string | null, enabled = true) {
+  return useQuery({
+    queryKey: qk.quiz(lesson ?? ''),
+    queryFn: async () => (await api.getQuiz(lesson!)) ?? null,
+    enabled: !!lesson && enabled,
+  });
+}
+
+export function useSaveQuiz(course: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.saveQuiz,
+    onSuccess: (_res, variables) => {
+      qc.invalidateQueries({ queryKey: qk.quiz(variables.lesson) });
+      qc.invalidateQueries({ queryKey: qk.lesson(variables.lesson) });
+      qc.invalidateQueries({ queryKey: qk.course(course) });
+    },
+  });
+}
+
+export function useSubmitQuiz(course: string, lesson: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (answers: Record<string, string[]>) => api.submitQuiz(lesson, answers),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.quiz(lesson) });
+      qc.invalidateQueries({ queryKey: qk.lesson(lesson) });
+      qc.invalidateQueries({ queryKey: qk.course(course) });
+      qc.invalidateQueries({ queryKey: ['courseStats'] });
+    },
+  });
+}
+
+export function useEnroll() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (course: string) => api.enroll(course),
+    onSuccess: (course) => {
+      qc.invalidateQueries({ queryKey: qk.course(course.name) });
+      qc.invalidateQueries({ queryKey: qk.courses });
+      qc.invalidateQueries({ queryKey: qk.myEnrollments });
+      qc.invalidateQueries({ queryKey: ['courseStats'] });
+    },
+  });
+}
+
+export function useUnenroll(course: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.unenroll(course),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.course(course) });
+      qc.invalidateQueries({ queryKey: qk.courses });
+      qc.invalidateQueries({ queryKey: qk.myEnrollments });
+      qc.invalidateQueries({ queryKey: ['courseStats'] });
+    },
+  });
+}
+
+export function useMyEnrollments() {
+  return useQuery({ queryKey: qk.myEnrollments, queryFn: () => api.getMyEnrollments() });
+}
+
+export function useCompleteLesson(course: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (p: { lesson: string; completed: boolean }) => {
+      const res = p.completed
+        ? await api.completeLesson(p.lesson)
+        : await api.uncompleteLesson(p.lesson);
+      return { progress: res.progress };
+    },
+    onSuccess: (_res, variables) => {
+      qc.invalidateQueries({ queryKey: qk.lesson(variables.lesson) });
+      qc.invalidateQueries({ queryKey: qk.course(course) });
+      qc.invalidateQueries({ queryKey: qk.courses });
+      qc.invalidateQueries({ queryKey: ['courseStats'] });
     },
   });
 }

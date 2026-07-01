@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
+import { PageContainer } from '@/components/layout/PageContainer';
 
 function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
@@ -51,21 +52,21 @@ function SkeletonListRow() {
   );
 }
 
-function SkeletonSpaceCard() {
+function SkeletonSpaceRow() {
   return (
-    <div className="grid grid-cols-[3rem_1fr_auto] grid-rows-[auto_auto_auto] gap-x-4 gap-y-2 rounded-xl border border-border/40 p-4">
-      <Skeleton className="col-start-1 row-span-3 h-12 w-12 rounded-xl" />
-      <SkeletonLine className="col-start-2 h-4 w-2/5" />
-      <Skeleton className="col-start-3 row-span-3 h-4 w-4 self-center rounded-sm" />
-      <SkeletonLine className="col-start-2 w-full" />
-      <Skeleton className="col-start-2 h-3 w-16" />
+    <div className="flex items-center gap-3 px-4 py-3">
+      <Skeleton className="h-9 w-9 shrink-0 rounded-lg" />
+      <SkeletonLine className="h-4 w-40" />
+      <SkeletonLine className="hidden h-4 flex-1 sm:block" />
+      <Skeleton className="h-3 w-16 shrink-0" />
+      <Skeleton className="h-4 w-4 shrink-0 rounded-sm" />
     </div>
   );
 }
 
 function SkeletonSpacesOverview() {
   return (
-    <div className="mx-auto w-full max-w-5xl px-6 py-6 md:px-8">
+    <PageContainer>
       <div className="mb-8 rounded-2xl bg-muted/20 p-6 md:p-8">
         <Skeleton className="mb-4 h-9 w-40" />
         <SkeletonLine className="mb-2 h-4 w-full max-w-xl" />
@@ -73,18 +74,18 @@ function SkeletonSpacesOverview() {
         <Skeleton className="mt-4 h-4 w-32" />
       </div>
       <Skeleton className="mb-4 h-3 w-24" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="divide-y divide-border/40 overflow-hidden rounded-xl border border-border/40">
         {Array.from({ length: 4 }).map((_, i) => (
-          <SkeletonSpaceCard key={i} />
+          <SkeletonSpaceRow key={i} />
         ))}
       </div>
-    </div>
+    </PageContainer>
   );
 }
 
 function SkeletonSpaceHome() {
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-6 md:px-8">
+    <PageContainer>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <Skeleton className="h-11 w-11 rounded-md" />
@@ -103,13 +104,13 @@ function SkeletonSpaceHome() {
           </div>
         ))}
       </div>
-    </div>
+    </PageContainer>
   );
 }
 
 function SkeletonPage() {
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-6 md:px-8">
+    <PageContainer>
       <div className="mb-3 flex h-8 items-center justify-between">
         <Skeleton className="h-4 w-28" />
         <div className="flex gap-2">
@@ -131,7 +132,7 @@ function SkeletonPage() {
         <SkeletonLine className="w-full" />
         <SkeletonLine className="w-[72%]" />
       </div>
-    </div>
+    </PageContainer>
   );
 }
 
@@ -187,7 +188,7 @@ function SkeletonTemplateCard() {
 
 function SkeletonLabelView() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-10 md:px-12">
+    <PageContainer>
       <Skeleton className="mb-4 h-8 w-32" />
       <Skeleton className="mb-2 h-9 w-48" />
       <SkeletonLine className="mb-6 w-56" />
@@ -198,7 +199,7 @@ function SkeletonLabelView() {
           </div>
         ))}
       </div>
-    </div>
+    </PageContainer>
   );
 }
 
@@ -208,7 +209,6 @@ export {
   SkeletonSidebarRow,
   SkeletonTreeRow,
   SkeletonListRow,
-  SkeletonSpaceCard,
   SkeletonSpacesOverview,
   SkeletonSpaceHome,
   SkeletonPage,

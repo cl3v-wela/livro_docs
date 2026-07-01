@@ -314,21 +314,75 @@ def get_spaces(include_archived: int = 0):
             "is_restricted",
             "owner",
         ],
-        order_by="space_name asc",
+        order_by="modified desc",
     )
     spaces = filter_accessible_spaces(spaces)
-    if spaces:
-        counts = frappe.get_all(
-            "Livro Page",
-            filters={"space": ["in", [s["name"] for s in spaces]]},
-            fields=["space", "count(name) as page_count"],
-            group_by="space",
-        )
-        count_map = {c["space"]: c["page_count"] for c in counts}
-        for s in spaces:
-            s["page_count"] = count_map.get(s["name"], 0)
-            s.pop("owner", None)
+    _attach_space_page_counts(spaces)
     return spaces
+
+
+def _attach_space_page_counts(spaces: list[dict]):
+    if not spaces:
+        return
+    counts = frappe.get_all(
+        "Livro Page",
+        filters={"space": ["in", [s["name"] for s in spaces]]},
+        fields=["space", "count(name) as page_count"],
+        group_by="space",
+    )
+    count_map = {c["space"]: c["page_count"] for c in counts}
+    for s in spaces:
+        s["page_count"] = count_map.get(s["name"], 0)
+        s.pop("owner", None)
+
+
+SPACE_FIELDS = [
+    "name",
+    "space_name",
+    "space_key",
+    "icon",
+    "description",
+    "is_archived",
+    "is_restricted",
+    "owner",
+]
+
+
+@frappe.whitelist()
+def get_spaces_page(include_archived: int = 0, limit: int = 5):
+    """Return the first `limit` accessible spaces plus a has_more flag.
+
+    Permissions are filtered in Python, so we scan the table in chunks and
+    accumulate accessible rows until we have one more than requested (to know
+    whether a further page exists) or the table is exhausted.
+    """
+    limit = cint(limit) or 5
+    base_filters = {} if int(include_archived or 0) else {"is_archived": 0}
+
+    accessible: list[dict] = []
+    scanned = 0
+    chunk = max(limit + 5, 20)
+    need = limit + 1
+    while len(accessible) < need:
+        batch = frappe.get_all(
+            "Livro Space",
+            filters=base_filters,
+            fields=SPACE_FIELDS,
+            order_by="modified desc",
+            limit_start=scanned,
+            limit_page_length=chunk,
+        )
+        if not batch:
+            break
+        scanned += len(batch)
+        accessible.extend(filter_accessible_spaces(batch))
+        if len(batch) < chunk:
+            break
+
+    has_more = len(accessible) > limit
+    items = accessible[:limit]
+    _attach_space_page_counts(items)
+    return {"items": items, "has_more": has_more}
 
 
 @frappe.whitelist()

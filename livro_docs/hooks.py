@@ -11,15 +11,15 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "livro_docs",
-# 		"logo": "/assets/livro_docs/logo.png",
-# 		"title": "Livro Docs",
-# 		"route": "/livro_docs",
-# 		"has_permission": "livro_docs.api.permission.has_app_permission"
-# 	}
-# ]
+add_to_apps_screen = [
+	{
+		"name": "livro_docs",
+		"logo": "/assets/livro_docs/images/livro.png",
+		"title": "Livro Docs",
+		"route": "/livro_docs",
+		# "has_permission": "livro_docs.api.permission.has_app_permission"
+	}
+]
 
 # Includes in <head>
 # ------------------
@@ -254,5 +254,5 @@ doc_events = {
 
 
 website_route_rules = [
-	{"from_route": "/frontend/<path:app_path>", "to_route": "frontend"},
+	{"from_route": "/livro_docs/<path:app_path>", "to_route": "livro_docs"},
 ]

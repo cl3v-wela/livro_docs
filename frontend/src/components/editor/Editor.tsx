@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ChangeEvent, type ReactNode } from 'react';
 import { useEditor, EditorContent, type Editor as TiptapEditor, type JSONContent } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
@@ -18,7 +18,7 @@ import { Callout } from './callout';
 import { SlashCommand } from './slash-command';
 import { MentionExtension } from './mention';
 
-interface EditorProps {
+export interface EditorProps {
   content: string | null;
   editable?: boolean;
   onChange?: (json: string) => void;
@@ -186,7 +186,7 @@ export function Editor({ content, editable = false, onChange, className, pageId 
 
   const pickImage = () => fileInputRef.current?.click();
 
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     files.forEach((f) => uploadAndInsertRef.current(f));
     e.target.value = '';

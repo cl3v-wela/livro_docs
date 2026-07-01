@@ -1,0 +1,128 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:course_key",
+ "creation": "2026-07-01 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "course_name",
+  "course_key",
+  "icon",
+  "cover_image",
+  "summary",
+  "description",
+  "status",
+  "enrollment_type",
+  "is_restricted",
+  "permissions"
+ ],
+ "fields": [
+  {
+   "fieldname": "course_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Course Name",
+   "reqd": 1
+  },
+  {
+   "description": "Short unique key used in URLs, e.g. PYTHON101",
+   "fieldname": "course_key",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Course Key",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "description": "Lucide icon key, e.g. graduation-cap",
+   "fieldname": "icon",
+   "fieldtype": "Data",
+   "label": "Icon"
+  },
+  {
+   "fieldname": "cover_image",
+   "fieldtype": "Attach Image",
+   "label": "Cover Image"
+  },
+  {
+   "fieldname": "summary",
+   "fieldtype": "Small Text",
+   "label": "Summary"
+  },
+  {
+   "description": "TipTap document stored as JSON",
+   "fieldname": "description",
+   "fieldtype": "Long Text",
+   "label": "Description"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nPublished"
+  },
+  {
+   "default": "Open",
+   "description": "Open lets any user self-enroll. Invite Only requires explicit access.",
+   "fieldname": "enrollment_type",
+   "fieldtype": "Select",
+   "label": "Enrollment Type",
+   "options": "Open\nInvite Only"
+  },
+  {
+   "default": "1",
+   "description": "When enabled, only users and roles listed below can author or administer this course.",
+   "fieldname": "is_restricted",
+   "fieldtype": "Check",
+   "label": "Is Restricted"
+  },
+  {
+   "depends_on": "is_restricted",
+   "fieldname": "permissions",
+   "fieldtype": "Table",
+   "label": "Permissions",
+   "options": "Livro Course Permission"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-07-01 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Livro Docs",
+ "name": "Livro Course",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "course_name",
+ "track_changes": 1
+}

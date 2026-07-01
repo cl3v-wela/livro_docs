@@ -4,7 +4,6 @@ export {
   SkeletonSidebarRow,
   SkeletonTreeRow,
   SkeletonListRow,
-  SkeletonSpaceCard,
   SkeletonSpacesOverview,
   SkeletonSpaceHome,
   SkeletonPage,

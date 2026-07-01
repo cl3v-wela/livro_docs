@@ -225,15 +225,73 @@ def filter_viewable_pages(items: list[dict]) -> list[dict]:
     return result
 
 
+def _levels_from_meta(meta: dict, perm_rows: list[dict]) -> set[str]:
+    """Compute access levels from an already-fetched space dict + its permission
+    rows, avoiding per-space meta/row queries."""
+    if is_site_admin():
+        return {"View", "Edit", "Admin"}
+    user = frappe.session.user
+    if user == "Guest":
+        return set()
+    if not meta:
+        return set()
+    if not meta.get("is_restricted"):
+        return {"View", "Edit"}
+    levels: set[str] = set()
+    if meta.get("owner") == user:
+        levels.add("Admin")
+    roles = _user_roles()
+    for row in perm_rows:
+        if _match_principal(row, user, roles):
+            levels.add(row["level"])
+    return levels
+
+
 def enrich_space_flags(space: dict) -> dict:
-    space["can_view"] = can_view_space(space["name"])
-    space["can_edit"] = can_edit_space(space["name"])
-    space["can_admin"] = can_admin_space(space["name"])
+    # Single levels computation (was 3 separate get_space_levels calls = 6 queries).
+    levels = get_space_levels(space["name"])
+    m = _max_level(levels)
+    space["can_view"] = m >= LEVEL_RANK["View"]
+    space["can_edit"] = m >= LEVEL_RANK["Edit"]
+    space["can_admin"] = m >= LEVEL_RANK["Admin"]
     return space
 
 
 def filter_accessible_spaces(spaces: list[dict]) -> list[dict]:
-    return [enrich_space_flags(s) for s in spaces if can_view_space(s["name"])]
+    """Filter + enrich a batch of space dicts with at most one extra query.
+
+    Space dicts already carry ``owner``/``is_restricted``, so levels are derived
+    in-memory; only restricted spaces need their permission rows, fetched in a
+    single batched query instead of per-space.
+    """
+    if not spaces:
+        return []
+
+    restricted = [s["name"] for s in spaces if s.get("is_restricted")]
+    perm_map: dict[str, list[dict]] = {}
+    if restricted:
+        for r in frappe.get_all(
+            "Livro Space Permission",
+            filters={"parent": ["in", restricted]},
+            fields=["parent", "user", "role", "level"],
+        ):
+            perm_map.setdefault(r["parent"], []).append(r)
+
+    result = []
+    for s in spaces:
+        meta = {
+            "name": s["name"],
+            "is_restricted": s.get("is_restricted"),
+            "owner": s.get("owner"),
+        }
+        m = _max_level(_levels_from_meta(meta, perm_map.get(s["name"], [])))
+        if m < LEVEL_RANK["View"]:
+            continue
+        s["can_view"] = m >= LEVEL_RANK["View"]
+        s["can_edit"] = m >= LEVEL_RANK["Edit"]
+        s["can_admin"] = m >= LEVEL_RANK["Admin"]
+        result.append(s)
+    return result
 
 
 def space_member_users(space_name: str) -> set[str]:

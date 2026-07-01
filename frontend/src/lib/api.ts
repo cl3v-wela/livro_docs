@@ -3,7 +3,15 @@ import type {
   Attachment,
   Breadcrumb,
   Comment,
+  Course,
+  CourseListItem,
+  CoursePermission,
+  CourseModule,
+  EnrollmentListItem,
   LabelCount,
+  Lesson,
+  LessonSummary,
+  LessonType,
   MentionUser,
   NotificationItem,
   Page,
@@ -11,6 +19,10 @@ import type {
   PageSummary,
   PageTreeItem,
   PageVersion,
+  Quiz,
+  QuizQuestion,
+  QuizResult,
+  CourseStatistics,
   RoleOption,
   SearchResult,
   Space,
@@ -20,6 +32,7 @@ import type {
 } from './types';
 
 const M = 'livro_docs.api';
+const MC = 'livro_docs.courses';
 
 /**
  * Typed wrapper around the livro_docs whitelisted API. All calls go through the
@@ -29,6 +42,11 @@ export const api = {
   // Spaces
   getSpaces: (includeArchived = false) =>
     call<Space[]>(`${M}.get_spaces`, includeArchived ? { include_archived: 1 } : undefined),
+  getSpacesPage: (limit: number, includeArchived = false) =>
+    call<{ items: Space[]; has_more: boolean }>(`${M}.get_spaces_page`, {
+      limit,
+      include_archived: includeArchived ? 1 : 0,
+    }),
   getSpace: (name: string) => call<Space>(`${M}.get_space`, { name }),
   createSpace: (p: { space_name: string; space_key: string; icon?: string; description?: string }) =>
     call<Space>(`${M}.create_space`, p),
@@ -123,4 +141,81 @@ export const api = {
   // Presence
   getUserAvatars: (users: string[]) =>
     call<Record<string, UserInfo>>(`${M}.get_user_avatars`, { users: JSON.stringify(users) }),
+
+  // Courses
+  getCourses: () => call<CourseListItem[]>(`${MC}.get_courses`),
+  getCoursesPage: (limit: number) =>
+    call<{ items: CourseListItem[]; has_more: boolean }>(`${MC}.get_courses_page`, { limit }),
+  getCourse: (name: string) => call<Course>(`${MC}.get_course`, { name }),
+  createCourse: (p: {
+    course_name: string;
+    course_key: string;
+    icon?: string;
+    summary?: string;
+    description?: string;
+    enrollment_type?: string;
+    is_restricted?: number;
+  }) => call<Course>(`${MC}.create_course`, p),
+  updateCourse: (
+    p: { name: string } & Partial<
+      Pick<Course, 'course_name' | 'icon' | 'cover_image' | 'summary' | 'description' | 'status' | 'enrollment_type'>
+    >
+  ) => call<Course>(`${MC}.update_course`, p),
+  deleteCourse: (name: string) => call<{ deleted: string }>(`${MC}.delete_course`, { name }),
+  setCoursePermissions: (name: string, isRestricted: boolean, permissions: CoursePermission[]) =>
+    call<Course>(`${MC}.set_course_permissions`, {
+      name,
+      is_restricted: isRestricted ? 1 : 0,
+      permissions: JSON.stringify(permissions),
+    }),
+
+  // Modules
+  createModule: (p: { course: string; title?: string; description?: string }) =>
+    call<CourseModule>(`${MC}.create_module`, p),
+  updateModule: (p: { name: string; title?: string; description?: string }) =>
+    call<CourseModule>(`${MC}.update_module`, p),
+  deleteModule: (name: string) => call<{ deleted: string }>(`${MC}.delete_module`, { name }),
+  reorderModules: (course: string, order: string[]) =>
+    call<{ ok: boolean }>(`${MC}.reorder_modules`, { course, order: JSON.stringify(order) }),
+
+  // Lessons
+  createLesson: (p: { course: string; module: string; title?: string; lesson_type?: LessonType }) =>
+    call<LessonSummary>(`${MC}.create_lesson`, p),
+  getLesson: (name: string) => call<Lesson>(`${MC}.get_lesson`, { name }),
+  updateLesson: (p: {
+    name: string;
+    title?: string;
+    content?: string;
+    lesson_type?: LessonType;
+    video_url?: string;
+    duration_minutes?: number;
+    status?: string;
+  }) => call<Pick<Lesson, 'name' | 'title' | 'status' | 'lesson_type'>>(`${MC}.update_lesson`, p),
+  deleteLesson: (name: string) => call<{ deleted: string }>(`${MC}.delete_lesson`, { name }),
+  reorderLessons: (module: string, order: string[]) =>
+    call<{ ok: boolean }>(`${MC}.reorder_lessons`, { module, order: JSON.stringify(order) }),
+
+  // Quiz
+  saveQuiz: (p: {
+    lesson: string;
+    title?: string;
+    passing_score?: number;
+    shuffle?: number;
+    allow_retake?: number;
+    questions: QuizQuestion[];
+  }) => call<Quiz>(`${MC}.save_quiz`, { ...p, questions: JSON.stringify(p.questions) }),
+  getQuiz: (lesson: string) => call<Quiz | null>(`${MC}.get_quiz`, { lesson }),
+  submitQuiz: (lesson: string, answers: Record<string, string[]>) =>
+    call<QuizResult>(`${MC}.submit_quiz`, { lesson, answers: JSON.stringify(answers) }),
+
+  // Enrollment & progress
+  enroll: (course: string) => call<Course>(`${MC}.enroll`, { course }),
+  unenroll: (course: string) => call<{ unenrolled: string }>(`${MC}.unenroll`, { course }),
+  getMyEnrollments: () => call<EnrollmentListItem[]>(`${MC}.get_my_enrollments`),
+  getCourseStatistics: (course: string) =>
+    call<CourseStatistics>(`${MC}.get_course_statistics`, { course }),
+  completeLesson: (lesson: string) =>
+    call<{ completed: string; progress: number }>(`${MC}.complete_lesson`, { lesson }),
+  uncompleteLesson: (lesson: string) =>
+    call<{ uncompleted: string; progress: number }>(`${MC}.uncomplete_lesson`, { lesson }),
 };

@@ -34,7 +34,13 @@ export default function LoginPage() {
     <main className="flex min-h-screen flex-col items-center justify-center p-8">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Login</CardTitle>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/livro_docs/images/livro.png"
+            alt="Livro Docs"
+            className="mx-auto mb-3 h-14 w-14 object-contain"
+          />
+          <CardTitle className="text-2xl font-bold">Livro Docs</CardTitle>
           <CardDescription>Sign in to your account</CardDescription>
         </CardHeader>
         <CardContent>

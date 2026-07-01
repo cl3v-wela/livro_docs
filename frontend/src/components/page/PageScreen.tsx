@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, AlertCircle, FileQuestion, Pencil, Eye, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { PageContainer } from '@/components/layout/PageContainer';
 import { usePage, useUpdatePage } from '@/lib/queries';
 import { useRouter } from '@/lib/router';
 import { isNotFoundError, isPermissionError } from '@/lib/errors';
-import { Editor } from '@/components/editor/Editor';
+import { Editor } from '@/components/editor/EditorLazy';
 import { Comments } from './Comments';
 import { PageActions } from './PageActions';
 import { LabelsBar } from './LabelsBar';
@@ -230,7 +231,7 @@ export function PageScreen({ space, pageId }: { space: string; pageId: string })
   );
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-6 md:px-8">
+    <PageContainer>
       <div className="mb-3 flex h-8 items-center justify-between">
         <div className="text-xs">
           {editing &&
@@ -346,6 +347,6 @@ export function PageScreen({ space, pageId }: { space: string; pageId: string })
         variant="destructive"
         onConfirm={finishCancelEdit}
       />
-    </div>
+    </PageContainer>
   );
 }
