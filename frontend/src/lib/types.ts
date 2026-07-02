@@ -17,6 +17,14 @@ export interface Space {
   can_edit?: boolean;
   can_admin?: boolean;
   permissions?: SpacePermission[];
+  members?: SpaceMember[];
+}
+
+export interface SpaceMember {
+  user: string;
+  full_name: string;
+  image?: string | null;
+  level: SpacePermissionLevel;
 }
 
 export type PermissionLevel = 'View' | 'Edit';

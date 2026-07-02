@@ -7,3 +7,4 @@ node_modules
 __pycache__
 livro_docs/www/frontend
 livro_docs/public/frontend
+livro_docs/www/livro_docs/

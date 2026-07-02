@@ -39,4 +39,27 @@ const AvatarFallback = React.forwardRef<
 ))
 AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName
 
-export { Avatar, AvatarImage, AvatarFallback }
+// Ported from the current shadcn avatar (AvatarGroup / AvatarGroupCount),
+// adapted for Tailwind 3.x and the split @radix-ui/react-avatar package.
+const AvatarGroup = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div
+    data-slot="avatar-group"
+    className={cn("flex -space-x-2", className)}
+    {...props}
+  />
+)
+AvatarGroup.displayName = "AvatarGroup"
+
+const AvatarGroupCount = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div
+    data-slot="avatar-group-count"
+    className={cn(
+      "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground ring-2 ring-background",
+      className
+    )}
+    {...props}
+  />
+)
+AvatarGroupCount.displayName = "AvatarGroupCount"
+
+export { Avatar, AvatarImage, AvatarFallback, AvatarGroup, AvatarGroupCount }

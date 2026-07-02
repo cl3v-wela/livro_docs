@@ -132,6 +132,24 @@ def _format_space_permissions(doc) -> list[dict]:
     return out
 
 
+def _space_members(doc) -> list[dict]:
+    """Users with access to the space: owner first, then permission entries."""
+    user_ids = [doc.owner] + [p.user for p in doc.permissions if p.user]
+    seen: set[str] = set()
+    ordered = [u for u in user_ids if u and u != "Guest" and not (u in seen or seen.add(u))]
+    info = _users_info(ordered)
+    levels = {p.user: p.level for p in doc.permissions if p.user}
+    return [
+        {
+            "user": u,
+            "full_name": (info.get(u) or {}).get("full_name", u),
+            "image": (info.get(u) or {}).get("image"),
+            "level": "Admin" if u == doc.owner else levels.get(u, "View"),
+        }
+        for u in ordered
+    ]
+
+
 def _ensure_can_view(doc):
     ensure_can_view_page(doc)
 
@@ -399,6 +417,7 @@ def get_space(name: str):
         data["permissions"] = _format_space_permissions(doc)
     else:
         data.pop("permissions", None)
+    data["members"] = _space_members(doc)
     return data
 
 

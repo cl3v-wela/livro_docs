@@ -199,7 +199,7 @@ export function RestrictionsDialog({
                       {r.role && (
                         <span className="text-xs text-muted-foreground">Role</span>
                       )}
-                      <DropdownMenu>
+                      <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <button className="rounded border px-2 py-0.5 text-xs hover:bg-accent">
                             {r.level}

@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { useMemo, useState } from 'react';
-import { Plus, FileText, ChevronRight, Settings } from 'lucide-react';
-import { useSpaces, usePageTree, useSpace } from '@/lib/queries';
-import { useRouter } from '@/lib/router';
-import { Button } from '@/components/ui/button';
-import { SkeletonSpaceHome } from '@/components/common/skeletons';
-import { TemplatePickerDialog } from './TemplatePickerDialog';
-import { SpaceIconDisplay } from '@/components/common/livro-icons';
-import { SpaceSettingsDialog } from './panels/SpaceSettingsDialog';
-import { PageContainer } from '@/components/layout/PageContainer';
+import { useMemo, useState } from "react";
+import { Plus, FileText, ChevronRight, Settings } from "lucide-react";
+import { useSpaces, usePageTree, useSpace } from "@/lib/queries";
+import { useRouter } from "@/lib/router";
+import { Button } from "@/components/ui/button";
+import { SkeletonSpaceHome } from "@/components/common/skeletons";
+import { TemplatePickerDialog } from "./TemplatePickerDialog";
+import { SpaceMembersAvatars } from "@/components/common/SpaceMembersAvatars";
+import { SpaceSettingsDialog } from "./panels/SpaceSettingsDialog";
+import { PageContainer } from "@/components/layout/PageContainer";
 
 export function SpaceHome({ space }: { space: string }) {
   const { data: spaces } = useSpaces();
@@ -22,12 +22,16 @@ export function SpaceHome({ space }: { space: string }) {
   const current = spaceDetail ?? spaces?.find((s) => s.name === space);
   const canEdit = current?.can_edit !== false;
   const canAdmin = !!current?.can_admin;
-  const rootPages = useMemo(() => (items ?? []).filter((p) => !p.parent_page), [items]);
+  const rootPages = useMemo(
+    () => (items ?? []).filter((p) => !p.parent_page),
+    [items],
+  );
 
   const childCount = useMemo(() => {
     const counts = new Map<string, number>();
     for (const p of items ?? []) {
-      if (p.parent_page) counts.set(p.parent_page, (counts.get(p.parent_page) ?? 0) + 1);
+      if (p.parent_page)
+        counts.set(p.parent_page, (counts.get(p.parent_page) ?? 0) + 1);
     }
     return counts;
   }, [items]);
@@ -42,20 +46,19 @@ export function SpaceHome({ space }: { space: string }) {
     <PageContainer>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <SpaceIconDisplay
-            icon={current?.icon}
-            name={current?.space_name ?? space}
-            className="h-11 w-11 text-xl"
-            iconClassName="h-5 w-5"
-          />
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">{current?.space_name ?? space}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">
+              {current?.space_name ?? space}
+            </h1>
             {current?.description && (
-              <p className="mt-1 text-sm text-muted-foreground">{current.description}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {current.description}
+              </p>
             )}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-3">
+          <SpaceMembersAvatars members={spaceDetail?.members} />
           {canAdmin && current && (
             <Button variant="outline" onClick={() => setSettingsOpen(true)}>
               <Settings className="mr-1 h-4 w-4" /> Settings
@@ -95,7 +98,9 @@ export function SpaceHome({ space }: { space: string }) {
                 className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-accent/50"
               >
                 <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1 truncate font-medium">{p.title || 'Untitled'}</span>
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {p.title || "Untitled"}
+                </span>
                 {childCount.get(p.name) ? (
                   <span className="text-xs text-muted-foreground">
                     {childCount.get(p.name)} sub-pages
@@ -108,9 +113,17 @@ export function SpaceHome({ space }: { space: string }) {
         </ul>
       )}
 
-      <TemplatePickerDialog space={space} open={templateOpen} onOpenChange={setTemplateOpen} />
+      <TemplatePickerDialog
+        space={space}
+        open={templateOpen}
+        onOpenChange={setTemplateOpen}
+      />
       {spaceDetail && canAdmin && (
-        <SpaceSettingsDialog space={spaceDetail} open={settingsOpen} onOpenChange={setSettingsOpen} />
+        <SpaceSettingsDialog
+          space={spaceDetail}
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+        />
       )}
     </PageContainer>
   );

@@ -130,9 +130,6 @@ function CourseRow({
 
 const PAGE_SIZE = 5;
 
-// Persisted at module scope so the "Load more" limit survives client-side
-// navigation (the component unmounts when you leave the overview). React Query
-// keeps the paged data cached by limit, so returning here restores instantly.
 let persistedSpaceLimit = PAGE_SIZE;
 let persistedCourseLimit = PAGE_SIZE;
 
